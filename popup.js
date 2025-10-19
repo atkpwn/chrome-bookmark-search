@@ -36,8 +36,8 @@ function extractBookmarks(bookmarkNodes, currentPath = "") {
         url: node.url,
         path: parentPath,
 
-        // SEARCH STRING: Includes Title, URL, and the Path
-        searchString: `${node.title} ${node.url} ${parentPath}`.toLowerCase()
+        // SEARCH STRING: Includes Path, and the Title
+        searchString: `${parentPath} ${node.title}`.toLowerCase()
       });
     }
 
@@ -139,9 +139,6 @@ function renderResults(results) {
     // 1. Highlight Title
     const titleHtml = highlightText(bookmark.title, titleStartIndex);
 
-    // 2. Highlight URL
-    const urlHtml = highlightText(bookmark.url, urlStartIndex);
-
     // 3. Highlight Path
     let pathHtml = '';
     let pathPrefix = '';
@@ -156,10 +153,11 @@ function renderResults(results) {
     // Line 1: Title
     // Line 2: Path (if exists) | URL
     li.innerHTML = `
-      <span class="title">${titleHtml}</span>
+      <span class="path-line">${pathPrefix}</span>
       <br>
-      <span class="path-line">${pathPrefix} <span class="url">${urlHtml}</span></span>
-    `;
+      <span class="title">${titleHtml}</span>
+      <span class="url">${bookmark.url}</span>
+     `;
     // ----------------------------
 
     li.addEventListener('click', () => {
