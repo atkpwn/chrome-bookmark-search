@@ -14,8 +14,7 @@ function initializeBookmarks() {
     const bookmarkBarNode = tree[0].children.find(node => node.title === "Bookmarks Bar" || node.id === "1");
 
     if (bookmarkBarNode) {
-      // Start recursion from the children of the Bookmarks Bar folder.
-      // Pass an EMPTY string for currentPath to exclude "Bookmarks Bar" from the path itself.
+      // Start recursion, passing an EMPTY string to exclude "Bookmarks Bar" from the path.
       extractBookmarks(bookmarkBarNode.children, "");
     }
 
@@ -23,34 +22,27 @@ function initializeBookmarks() {
   });
 }
 
-/**
- * Recursively extracts flat list of bookmarks, including their full folder path.
- * The 'Bookmarks Bar' root name is explicitly excluded from the path here.
- * @param {object[]} bookmarkNodes - Array of bookmark tree nodes.
- * @param {string} currentPath - The path built up from parent folders (e.g., "Work/Projects").
- */
 function extractBookmarks(bookmarkNodes, currentPath = "") {
   for (const node of bookmarkNodes) {
-    // 1. Determine the full path to the current node
-    // Join the current path with the node's title, using "/" as a separator only if currentPath exists.
+    // Determine the full path to the current node
     const nodePath = currentPath ? `${currentPath}/${node.title}` : node.title;
 
     if (node.url) {
-      // 2. It's a bookmark (a leaf node).
-      const parentPath = currentPath; // The currentPath is the path of its PARENT folders.
+      // It's a bookmark. The currentPath is the path of its PARENT folders.
+      const parentPath = currentPath;
 
       allBookmarks.push({
         title: node.title,
         url: node.url,
-        path: parentPath, // This path is now guaranteed NOT to start with "Bookmarks Bar"
+        path: parentPath,
 
-        // **SEARCH STRING:** Includes Title, URL, and the sanitized Path
+        // SEARCH STRING: Includes Title, URL, and the Path
         searchString: `${node.title} ${node.url} ${parentPath}`.toLowerCase()
       });
     }
 
     if (node.children) {
-      // 3. It's a folder (a non-leaf node), recurse deeper using the new path.
+      // It's a folder, recurse deeper using the new path.
       extractBookmarks(node.children, nodePath);
     }
   }
@@ -65,7 +57,6 @@ function fuzzyMatch(query, text) {
       score += 1;
       queryIndex++;
     }
-    // Simple fzf-like: Must match ALL characters in the query to be valid
   }
   return queryIndex === query.length ? score : 0;
 }
@@ -86,7 +77,7 @@ function searchBookmarks(query) {
 }
 
 /**
- * Renders the search results, displaying Title followed by Path (if path exists).
+ * Renders the search results.
  */
 function renderResults(results) {
   const list = document.getElementById('resultsList');
@@ -103,9 +94,8 @@ function renderResults(results) {
     li.dataset.url = bookmark.url;
 
     let pathDisplay = "";
-    // Check if the path is NOT empty (meaning it's not a root-level item)
+    // Display path if it's not empty
     if (bookmark.path && bookmark.path.length > 0) {
-        // Path is wrapped in parentheses for cleaner post-title display
         pathDisplay = ` <span class="path-display">(${bookmark.path})</span>`;
     }
 
@@ -118,6 +108,7 @@ function renderResults(results) {
 
     list.appendChild(li);
 
+    // Initial highlight on the first element
     if (index === 0) {
       li.classList.add('selected');
       selectedIndex = 0;
@@ -148,20 +139,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let handled = false;
 
-    // Check for standard Emacs-style keybindings
+    // --- Keybinding Logic (Ctrl+N/P and Arrows) ---
     if (event.ctrlKey) {
-      if (event.key === 'n' || event.key === 'N') { // Ctrl+N (Next)
+      if (event.key === 'n' || event.key === 'N') { // Ctrl+N (Next/Down)
         event.preventDefault();
         selectedIndex = Math.min(selectedIndex + 1, listItems.length - 1);
         handled = true;
-      } else if (event.key === 'p' || event.key === 'P') { // Ctrl+P (Previous)
+      } else if (event.key === 'p' || event.key === 'P') { // Ctrl+P (Previous/Up)
         event.preventDefault();
         selectedIndex = Math.max(selectedIndex - 1, 0);
         handled = true;
       }
     }
 
-    // Check for Arrow Keys (keep them as an alternative)
+    // Arrow Keys (Alternative)
     if (!handled) {
         if (event.key === 'ArrowDown') {
           event.preventDefault();
@@ -184,17 +175,20 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // If a navigation key was pressed, update the selection visualization
+    // --- Highlight Update Logic ---
     if (handled) {
-        listItems.forEach((li, index) => {
-          li.classList.remove('selected');
-          if (index === selectedIndex) {
-            li.classList.add('selected');
-            li.scrollIntoView({ block: "nearest" });
-          }
-        });
+        // Remove 'selected' class from all items
+        listItems.forEach(li => li.classList.remove('selected'));
+
+        // Apply 'selected' class to the new selected item
+        const newSelectedItem = listItems[selectedIndex];
+        if (newSelectedItem) {
+            newSelectedItem.classList.add('selected');
+            // Ensure the item is visible in the scrollable list
+            newSelectedItem.scrollIntoView({ block: "nearest" });
+        }
     } else {
-        // If the user types a normal character, reset selection to the top result
+        // If the user types a normal character, reset selection to the top result (index 0)
         selectedIndex = 0;
     }
   });

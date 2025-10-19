@@ -2,7 +2,7 @@
 <html>
 <head>
   <title>Fuzzy Bookmark Search</title>
-  <style>
+<style>
     /* ---------------------------------- */
     /* DARK MODE STYLES          */
     /* ---------------------------------- */
@@ -18,9 +18,10 @@
       padding: 10px;
       box-sizing: border-box;
       font-size: 1.1em;
-      background-color: #252525; /* Slightly lighter than body */
-      color: #f0f0f0;           /* White text for input */
+      background-color: #252525;
+      color: #f0f0f0;
       border: 1px solid #3d3d3d;
+      outline: none;
     }
 
     #resultsList {
@@ -33,33 +34,48 @@
 
     #resultsList li {
       padding: 8px 10px;
-      border-bottom: 1px solid #3d3d3d; /* Dark border */
+      border-bottom: 1px solid #3d3d3d;
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Hover state for selected item */
-    #resultsList li:hover {
-      background-color: #333333; /* Slightly brighter highlight */
+    /* Hover state and Selected state */
+    /* Use a slightly brighter blue-gray for the active highlight */
+    #resultsList li:hover,
+    #resultsList li.selected {
+      background-color: #004d40; /* Dark Teal/Cyan for clear selection */
+      color: #ffffff;           /* Ensure text is bright white on selection */
     }
 
-    /* Styling for the components of the bookmark item */
+    /* Adjust text colors slightly for better contrast when selected */
+    #resultsList li.selected .path-display {
+        color: #b3e5fc; /* Lighter blue on selection */
+    }
+    #resultsList li.selected .title {
+        color: #ffffff; /* Pure white title on selection */
+    }
+    #resultsList li.selected .url {
+        color: #eeeeee; /* Light gray URL on selection */
+    }
+
+
+    /* Styling for the components of the bookmark item (default state) */
     .path-display {
       font-size: 0.85em;
-      color: #569cd6; /* VS Code blue for contrast */
+      color: #569cd6; /* Folder path color */
       margin-right: 5px;
     }
 
     .title {
       font-weight: bold;
-      color: #f0f0f0; /* White title */
+      color: #f0f0f0;
     }
 
     .url {
       font-size: 0.8em;
-      color: #888888; /* Dimmed gray URL */
+      color: #888888;
       display: block;
     }
     /* ---------------------------------- */
