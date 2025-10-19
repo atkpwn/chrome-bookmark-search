@@ -98,7 +98,7 @@ function searchBookmarks(query) {
 }
 
 /**
- * Renders the search results.
+ * Renders the search results, displaying Title on one line, Path and URL on the next.
  */
 function renderResults(results) {
   const list = document.getElementById('resultsList');
@@ -113,47 +113,54 @@ function renderResults(results) {
   results.forEach((matchResult, index) => {
     const bookmark = matchResult.bookmark;
     const allIndices = matchResult.indices;
-    const searchString = bookmark.searchString; // The full string where indices apply
+    const searchString = bookmark.searchString;
 
     const li = document.createElement('li');
     li.dataset.url = bookmark.url;
 
-    let pathDisplay = "";
-    const titleStartIndex = searchString.indexOf(bookmark.title.toLowerCase());
-    const urlStartIndex = searchString.indexOf(bookmark.url.toLowerCase());
-
-    // Function to apply <span> tags around matched characters
+    // Function to apply <span> tags around matched characters (same as before)
     function highlightText(text, startIndex) {
         let highlightedHtml = '';
         for (let i = 0; i < text.length; i++) {
             const globalIndex = startIndex + i;
             if (allIndices.includes(globalIndex)) {
-                // Matched character
                 highlightedHtml += `<span class="highlight-char">${text[i]}</span>`;
             } else {
-                // Unmatched character
                 highlightedHtml += text[i];
             }
         }
         return highlightedHtml;
     }
 
+    // --- Calculate Indices for Highlighting ---
+    const titleStartIndex = searchString.indexOf(bookmark.title.toLowerCase());
+    const urlStartIndex = searchString.indexOf(bookmark.url.toLowerCase());
+
     // 1. Highlight Title
     const titleHtml = highlightText(bookmark.title, titleStartIndex);
 
-    // 2. Highlight Path (Path starts at the end of URL in searchString)
-    if (bookmark.path && bookmark.path.length > 0) {
-        // Find path's start index (Title length + URL length + 2 spaces)
-        const pathSearchStartIndex = titleStartIndex + bookmark.title.length + 1 + bookmark.url.length + 1;
-        const pathHtml = highlightText(bookmark.path, pathSearchStartIndex);
-        pathDisplay = ` <span class="path-display">(${pathHtml})</span>`;
-    }
-
-    // 3. Highlight URL (URL starts after title in searchString)
+    // 2. Highlight URL
     const urlHtml = highlightText(bookmark.url, urlStartIndex);
 
-    // Display structure: [Title] (Path) [URL]
-    li.innerHTML = `<span class="title">${titleHtml}</span>${pathDisplay} <span class="url">${urlHtml}</span>`;
+    // 3. Highlight Path
+    let pathHtml = '';
+    let pathPrefix = '';
+    if (bookmark.path && bookmark.path.length > 0) {
+        // Path search starts after title, space, URL, and another space
+        const pathSearchStartIndex = searchString.toLowerCase().indexOf(bookmark.path.toLowerCase());
+        pathHtml = highlightText(bookmark.path, pathSearchStartIndex);
+        pathPrefix = `<span class="path-display">${pathHtml}</span>`;
+    }
+
+    // --- NEW DISPLAY STRUCTURE ---
+    // Line 1: Title
+    // Line 2: Path (if exists) | URL
+    li.innerHTML = `
+      <span class="title">${titleHtml}</span>
+      <br>
+      <span class="path-line">${pathPrefix} <span class="url">${urlHtml}</span></span>
+    `;
+    // ----------------------------
 
     li.addEventListener('click', () => {
       openBookmark(bookmark.url);
@@ -167,7 +174,6 @@ function renderResults(results) {
     }
   });
 }
-
 function openBookmark(url) {
   chrome.tabs.create({ url: url });
   window.close();
