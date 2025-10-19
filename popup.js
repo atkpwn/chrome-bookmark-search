@@ -146,29 +146,56 @@ document.addEventListener('DOMContentLoaded', () => {
     const listItems = resultsList.querySelectorAll('li');
     if (listItems.length === 0) return;
 
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      selectedIndex = Math.min(selectedIndex + 1, listItems.length - 1);
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      selectedIndex = Math.max(selectedIndex - 1, 0);
-    } else if (event.key === 'Enter') {
+    let handled = false;
+
+    // Check for standard Emacs-style keybindings
+    if (event.ctrlKey) {
+      if (event.key === 'n' || event.key === 'N') { // Ctrl+N (Next)
+        event.preventDefault();
+        selectedIndex = Math.min(selectedIndex + 1, listItems.length - 1);
+        handled = true;
+      } else if (event.key === 'p' || event.key === 'P') { // Ctrl+P (Previous)
+        event.preventDefault();
+        selectedIndex = Math.max(selectedIndex - 1, 0);
+        handled = true;
+      }
+    }
+
+    // Check for Arrow Keys (keep them as an alternative)
+    if (!handled) {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          selectedIndex = Math.min(selectedIndex + 1, listItems.length - 1);
+          handled = true;
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          selectedIndex = Math.max(selectedIndex - 1, 0);
+          handled = true;
+        }
+    }
+
+    // Handle Enter Key
+    if (event.key === 'Enter') {
       event.preventDefault();
       const selectedItem = listItems[selectedIndex];
       if (selectedItem) {
         openBookmark(selectedItem.dataset.url);
       }
       return;
-    } else {
-      selectedIndex = 0;
     }
 
-    listItems.forEach((li, index) => {
-      li.classList.remove('selected');
-      if (index === selectedIndex) {
-        li.classList.add('selected');
-        li.scrollIntoView({ block: "nearest" });
-      }
-    });
+    // If a navigation key was pressed, update the selection visualization
+    if (handled) {
+        listItems.forEach((li, index) => {
+          li.classList.remove('selected');
+          if (index === selectedIndex) {
+            li.classList.add('selected');
+            li.scrollIntoView({ block: "nearest" });
+          }
+        });
+    } else {
+        // If the user types a normal character, reset selection to the top result
+        selectedIndex = 0;
+    }
   });
 });
