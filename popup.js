@@ -48,32 +48,53 @@ function extractBookmarks(bookmarkNodes, currentPath = "") {
   }
 }
 
+/**
+ * Performs fuzzy matching, returning a score and the indices of matched characters.
+ * @param {string} query - The user's search query (lowercase).
+ * @param {string} text - The text to search within (lowercase).
+ * @returns {object} An object containing the score and an array of matched indices.
+ */
 function fuzzyMatch(query, text) {
-  if (query.length === 0) return 1;
+  if (query.length === 0) return { score: 1, indices: [] };
+
   let score = 0;
   let queryIndex = 0;
+  let matchedIndices = [];
+
   for (let i = 0; i < text.length; i++) {
     if (queryIndex < query.length && text[i] === query[queryIndex]) {
       score += 1;
+      matchedIndices.push(i); // Record the index of the matched character
       queryIndex++;
     }
   }
-  return queryIndex === query.length ? score : 0;
+
+  // Must match ALL characters in the query to be valid.
+  if (queryIndex === query.length) {
+    return { score: score, indices: matchedIndices };
+  } else {
+    return { score: 0, indices: [] };
+  }
 }
 
 function searchBookmarks(query) {
   const queryLower = query.toLowerCase();
 
   const results = allBookmarks
-    .map(bookmark => ({
-      bookmark: bookmark,
-      score: fuzzyMatch(queryLower, bookmark.searchString)
-    }))
+    .map(bookmark => {
+      // Get both score and indices
+      const matchData = fuzzyMatch(queryLower, bookmark.searchString);
+      return {
+        bookmark: bookmark,
+        score: matchData.score,
+        indices: matchData.indices // Store indices for rendering
+      };
+    })
     .filter(item => item.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 50);
 
-  renderResults(results.map(item => item.bookmark));
+  renderResults(results); // Pass the results array containing indices
 }
 
 /**
@@ -89,18 +110,50 @@ function renderResults(results) {
     return;
   }
 
-  results.forEach((bookmark, index) => {
+  results.forEach((matchResult, index) => {
+    const bookmark = matchResult.bookmark;
+    const allIndices = matchResult.indices;
+    const searchString = bookmark.searchString; // The full string where indices apply
+
     const li = document.createElement('li');
     li.dataset.url = bookmark.url;
 
     let pathDisplay = "";
-    // Display path if it's not empty
-    if (bookmark.path && bookmark.path.length > 0) {
-        pathDisplay = ` <span class="path-display">(${bookmark.path})</span>`;
+    const titleStartIndex = searchString.indexOf(bookmark.title.toLowerCase());
+    const urlStartIndex = searchString.indexOf(bookmark.url.toLowerCase());
+
+    // Function to apply <span> tags around matched characters
+    function highlightText(text, startIndex) {
+        let highlightedHtml = '';
+        for (let i = 0; i < text.length; i++) {
+            const globalIndex = startIndex + i;
+            if (allIndices.includes(globalIndex)) {
+                // Matched character
+                highlightedHtml += `<span class="highlight-char">${text[i]}</span>`;
+            } else {
+                // Unmatched character
+                highlightedHtml += text[i];
+            }
+        }
+        return highlightedHtml;
     }
 
+    // 1. Highlight Title
+    const titleHtml = highlightText(bookmark.title, titleStartIndex);
+
+    // 2. Highlight Path (Path starts at the end of URL in searchString)
+    if (bookmark.path && bookmark.path.length > 0) {
+        // Find path's start index (Title length + URL length + 2 spaces)
+        const pathSearchStartIndex = titleStartIndex + bookmark.title.length + 1 + bookmark.url.length + 1;
+        const pathHtml = highlightText(bookmark.path, pathSearchStartIndex);
+        pathDisplay = ` <span class="path-display">(${pathHtml})</span>`;
+    }
+
+    // 3. Highlight URL (URL starts after title in searchString)
+    const urlHtml = highlightText(bookmark.url, urlStartIndex);
+
     // Display structure: [Title] (Path) [URL]
-    li.innerHTML = `<span class="title">${bookmark.title}</span>${pathDisplay} <span class="url">${bookmark.url}</span>`;
+    li.innerHTML = `<span class="title">${titleHtml}</span>${pathDisplay} <span class="url">${urlHtml}</span>`;
 
     li.addEventListener('click', () => {
       openBookmark(bookmark.url);
@@ -108,7 +161,6 @@ function renderResults(results) {
 
     list.appendChild(li);
 
-    // Initial highlight on the first element
     if (index === 0) {
       li.classList.add('selected');
       selectedIndex = 0;
