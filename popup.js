@@ -3,37 +3,36 @@
 let allBookmarks = [];
 let selectedIndex = -1;
 
-/**
- * Finds the Bookmarks Bar node and extracts all its children recursively.
- */
 function initializeBookmarks() {
-  // Get the entire bookmark tree
   chrome.bookmarks.getTree(function(tree) {
     if (!tree || !tree[0] || !tree[0].children) {
       console.error("Could not load bookmark tree.");
       return;
     }
 
-    // The Bookmarks Bar is typically the first child of the root node
+    // Target the Bookmarks Bar (id "1" is standard for the Bookmarks Bar)
     const bookmarkBarNode = tree[0].children.find(node => node.title === "Bookmarks Bar" || node.id === "1");
 
     if (bookmarkBarNode) {
-      // Start recursion from the children of the Bookmarks Bar folder
-      extractBookmarks(bookmarkBarNode.children, bookmarkBarNode.title);
+      // Start recursion from the children of the Bookmarks Bar folder.
+      // Pass an EMPTY string for currentPath to exclude "Bookmarks Bar" from the path itself.
+      extractBookmarks(bookmarkBarNode.children, "");
     }
 
-    searchBookmarks(""); // Initial call to display all items
+    searchBookmarks("");
   });
 }
 
 /**
  * Recursively extracts flat list of bookmarks, including their full folder path.
+ * The 'Bookmarks Bar' root name is explicitly excluded from the path here.
  * @param {object[]} bookmarkNodes - Array of bookmark tree nodes.
- * @param {string} currentPath - The path built up from parent folders.
+ * @param {string} currentPath - The path built up from parent folders (e.g., "Work/Projects").
  */
 function extractBookmarks(bookmarkNodes, currentPath = "") {
   for (const node of bookmarkNodes) {
     // 1. Determine the full path to the current node
+    // Join the current path with the node's title, using "/" as a separator only if currentPath exists.
     const nodePath = currentPath ? `${currentPath}/${node.title}` : node.title;
 
     if (node.url) {
@@ -43,9 +42,9 @@ function extractBookmarks(bookmarkNodes, currentPath = "") {
       allBookmarks.push({
         title: node.title,
         url: node.url,
-        path: parentPath,
+        path: parentPath, // This path is now guaranteed NOT to start with "Bookmarks Bar"
 
-        // COMBINE: Title, URL, and the folder Path for the searchable string
+        // **SEARCH STRING:** Includes Title, URL, and the sanitized Path
         searchString: `${node.title} ${node.url} ${parentPath}`.toLowerCase()
       });
     }
@@ -57,27 +56,20 @@ function extractBookmarks(bookmarkNodes, currentPath = "") {
   }
 }
 
-/**
- * Basic fuzzy match (fzf-like scoring: higher is better).
- */
 function fuzzyMatch(query, text) {
   if (query.length === 0) return 1;
   let score = 0;
   let queryIndex = 0;
   for (let i = 0; i < text.length; i++) {
-    // Check for match and advance query index
     if (queryIndex < query.length && text[i] === query[queryIndex]) {
       score += 1;
       queryIndex++;
     }
+    // Simple fzf-like: Must match ALL characters in the query to be valid
   }
-  // Must match ALL characters in the query to be valid
   return queryIndex === query.length ? score : 0;
 }
 
-/**
- * Filters and sorts bookmarks.
- */
 function searchBookmarks(query) {
   const queryLower = query.toLowerCase();
 
@@ -94,15 +86,12 @@ function searchBookmarks(query) {
 }
 
 /**
- * Renders the search results and updates the selected index.
- */
-/**
- * Renders the search results and updates the selected index.
+ * Renders the search results, displaying Title followed by Path (if path exists).
  */
 function renderResults(results) {
   const list = document.getElementById('resultsList');
   list.innerHTML = '';
-  selectedIndex = -1; // Reset selection
+  selectedIndex = -1;
 
   if (results.length === 0) {
     list.innerHTML = '<li>No matching bookmarks found.</li>';
@@ -114,16 +103,14 @@ function renderResults(results) {
     li.dataset.url = bookmark.url;
 
     let pathDisplay = "";
-    // Only display path if it's not the top-level "Bookmarks Bar"
-    if (bookmark.path && bookmark.path !== "Bookmarks Bar") {
-        // We'll wrap the path in parentheses for a cleaner look when displayed after the title
+    // Check if the path is NOT empty (meaning it's not a root-level item)
+    if (bookmark.path && bookmark.path.length > 0) {
+        // Path is wrapped in parentheses for cleaner post-title display
         pathDisplay = ` <span class="path-display">(${bookmark.path})</span>`;
     }
 
-    // --- CHANGE IS HERE ---
-    // The pathDisplay (now in parentheses) is placed after the title.
+    // Display structure: [Title] (Path) [URL]
     li.innerHTML = `<span class="title">${bookmark.title}</span>${pathDisplay} <span class="url">${bookmark.url}</span>`;
-    // ----------------------
 
     li.addEventListener('click', () => {
       openBookmark(bookmark.url);
@@ -131,16 +118,13 @@ function renderResults(results) {
 
     list.appendChild(li);
 
-    // Initial selection on the first element
     if (index === 0) {
       li.classList.add('selected');
       selectedIndex = 0;
     }
   });
 }
-/**
- * Opens the URL and closes the popup.
- */
+
 function openBookmark(url) {
   chrome.tabs.create({ url: url });
   window.close();
@@ -152,15 +136,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchBox = document.getElementById('searchBox');
   const resultsList = document.getElementById('resultsList');
 
-  // Load data
   initializeBookmarks();
 
-  // Input listener for real-time searching
   searchBox.addEventListener('input', (event) => {
     searchBookmarks(event.target.value);
   });
 
-  // Keyboard navigation for fzf experience
   searchBox.addEventListener('keydown', (event) => {
     const listItems = resultsList.querySelectorAll('li');
     if (listItems.length === 0) return;
@@ -179,16 +160,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       return;
     } else {
-      // If any other key is pressed, reset selection (fzf behavior)
       selectedIndex = 0;
     }
 
-    // Update the visual selection
     listItems.forEach((li, index) => {
       li.classList.remove('selected');
       if (index === selectedIndex) {
         li.classList.add('selected');
-        li.scrollIntoView({ block: "nearest" }); // Scroll to the selected item
+        li.scrollIntoView({ block: "nearest" });
       }
     });
   });
