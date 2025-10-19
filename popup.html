@@ -1,15 +1,68 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Fuzzy Bookmarks</title>
+  <title>Fuzzy Bookmark Search</title>
   <style>
-    body { width: 400px; font-family: sans-serif; }
-    #searchBox { width: 100%; padding: 10px; box-sizing: border-box; font-size: 1.1em; }
-    #resultsList { list-style: none; padding: 0; margin-top: 5px; max-height: 400px; overflow-y: auto; }
-    #resultsList li { padding: 8px 10px; border-bottom: 1px solid #eee; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #resultsList li:hover { background-color: #f0f0f0; }
-    .title { font-weight: bold; }
-    .url { font-size: 0.8em; color: #666; display: block; }
+    /* ---------------------------------- */
+    /* DARK MODE STYLES          */
+    /* ---------------------------------- */
+    body {
+      width: 400px;
+      font-family: sans-serif;
+      background-color: #1e1e1e; /* Dark background */
+      color: #cccccc;           /* Light gray text */
+    }
+
+    #searchBox {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      font-size: 1.1em;
+      background-color: #252525; /* Slightly lighter than body */
+      color: #f0f0f0;           /* White text for input */
+      border: 1px solid #3d3d3d;
+    }
+
+    #resultsList {
+      list-style: none;
+      padding: 0;
+      margin-top: 5px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    #resultsList li {
+      padding: 8px 10px;
+      border-bottom: 1px solid #3d3d3d; /* Dark border */
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Hover state for selected item */
+    #resultsList li:hover {
+      background-color: #333333; /* Slightly brighter highlight */
+    }
+
+    /* Styling for the components of the bookmark item */
+    .path-display {
+      font-size: 0.85em;
+      color: #569cd6; /* VS Code blue for contrast */
+      margin-right: 5px;
+    }
+
+    .title {
+      font-weight: bold;
+      color: #f0f0f0; /* White title */
+    }
+
+    .url {
+      font-size: 0.8em;
+      color: #888888; /* Dimmed gray URL */
+      display: block;
+    }
+    /* ---------------------------------- */
   </style>
 </head>
 <body>

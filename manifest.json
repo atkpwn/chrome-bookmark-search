@@ -4,11 +4,7 @@
   "version": "1.0",
   "description": "Fuzzy search your bookmarks using an fzf-like algorithm.",
   "action": {
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png"
-    }
+    "default_popup": "popup.html"
   },
   "permissions": [
     "bookmarks"  // Required to access the user's bookmark data
