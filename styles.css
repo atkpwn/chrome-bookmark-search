@@ -1,31 +1,63 @@
 /* ---------------------------------- */
-/* DARK MODE STYLES          */
+/* GLOBAL & BODY STYLES (Dark Mode)   */
 /* ---------------------------------- */
 body {
     width: 400px;
     font-family: sans-serif;
-    background-color: #1e1e1e; /* Dark background */
-    color: #cccccc;           /* Light gray text */
-}
-
-#searchBox {
-    width: 100%;
-    padding: 10px;
-    box-sizing: border-box;
-    font-size: 1.1em;
-    background-color: #252525;
-    color: #f0f0f0;
-    border: 1px solid #3d3d3d;
-    outline: none;
-}
-
-#resultsList {
-    list-style: none;
+    background-color: #1e1e1e;
+    color: #cccccc;
     padding: 0;
-    margin-top: 5px;
+    margin: 0;
+    /* Define the overall viewport height and enable scrolling */
+    max-height: 450px;
     overflow-y: auto;
 }
 
+/* ---------------------------------- */
+/* SEARCH BOX: FIXED POSITIONING      */
+/* ---------------------------------- */
+#searchBox {
+    /* Make the search box sticky */
+    position: fixed;
+    top: 0;
+    left: 0;
+    /* IMPORTANT FIX: Use a value slightly less than the body width
+         to prevent the scrollbar from being covered by the fixed element's box model. */
+    width: 399px; /* Body is 400px wide, this leaves a 1px gap for the scrollbar */
+    z-index: 10;
+
+    /* Styling */
+    padding: 15px;
+    box-sizing: border-box;
+    font-size: 1.2em;
+    background-color: #252525;
+    color: #f0f0f0;
+    border: 1px solid #3d3d3d;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    outline: none;
+}
+
+/* ---------------------------------- */
+/* RESULTS LIST: SPACED FROM TOP      */
+/* ---------------------------------- */
+#resultsList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    /* ADD SPACE HERE: Offset by more than the height of #searchBox (approx 40px) */
+    padding-top: 45px;
+
+    /* These rules are less critical now that body handles scrolling */
+    min-height: 100px;
+    overflow-y: visible;
+}
+
+/* ---------------------------------- */
+/* LIST ITEM & HIGHLIGHT STYLES (KEEP)*/
+/* ---------------------------------- */
 #resultsList li {
     padding: 8px 10px;
     border-bottom: 1px solid #3d3d3d;
@@ -36,45 +68,48 @@ body {
 }
 
 /* Hover state and Selected state */
-/* Use a slightly brighter blue-gray for the active highlight */
 #resultsList li:hover,
 #resultsList li.selected {
-    background-color: #004d40; /* Dark Teal/Cyan for clear selection */
-    color: #ffffff;           /* Ensure text is bright white on selection */
+    background-color: #004d40;
+    color: #ffffff;
 }
 
-/* Adjust text colors slightly for better contrast when selected */
+/* Selection text styling */
 #resultsList li.selected .path-display {
-    color: #b3e5fc; /* Lighter blue on selection */
+    color: #b3e5fc;
 }
 #resultsList li.selected .title {
-    color: #ffffff; /* Pure white title on selection */
+    color: #ffffff;
 }
 #resultsList li.selected .url {
-    color: #eeeeee; /* Light gray URL on selection */
+    color: #eeeeee;
 }
 
-/* Highlight color for matched characters (a bright, contrasting color) */
-.highlight-char {
-    color: #ff9800; /* Bright orange/amber for high visibility */
-    font-weight: bold;
-}
-
-/* Styling for the components of the bookmark item (default state) */
-.path-display {
-    font-size: 0.85em;
-    color: #569cd6; /* Folder path color */
-    margin-right: 5px;
-}
-
+/* Structure text styling */
 .title {
     font-weight: bold;
     color: #f0f0f0;
 }
 
+/* .path-line { */
+/*     display: block; */
+/*     font-size: 0.8em; */
+/*     padding-top: 2px; */
+/* } */
+
+.path-display {
+    font-size: 1em;
+    color: #569cd6;
+    margin-right: 10px;
+}
+
 .url {
     font-size: 0.8em;
     color: #888888;
-    display: block;
 }
-/* ---------------------------------- */
+
+/* Highlight color */
+.highlight-char {
+    color: #ff9800;
+    font-weight: bold;
+}
